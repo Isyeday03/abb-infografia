@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Árboles Binarios de Búsqueda (ABB)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --blue: #5b7cfa;
+      --purple: #9b59f5;
+      --teal: #27b08c;
+      --amber: #f0a500;
+      --pink: #e05c8a;
+      --bg: #0f1117;
+      --bg2: #161b2e;
+      --bg3: #1a1f35;
+      --border: #252d4a;
+      --border2: #3b4270;
+      --text: #e8e6de;
+      --text2: #b8bcd4;
+      --text3: #9aa0bc;
+      --muted: #5a6080;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Space Grotesk', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(180deg, #0a0d18 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(91,124,250,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-badge {
+      display: inline-block;
+      background: #1e2235;
+      border: 1px solid var(--border2);
+      color: #7b8cde;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      animation: fadeUp 0.6s ease both;
+    }
+    header h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    header h1 span { color: var(--blue); }
+    .header-sub {
+      color: var(--text3);
+      font-size: 15px;
+      margin-top: 8px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .header-line {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      border-radius: 2px;
+      margin: 18px auto 0;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      background: rgba(22,27,46,0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 14px 18px;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    nav a:hover { color: var(--text); border-bottom-color: var(--blue); }
+
+    /* ─── LAYOUT ─── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+    .section { margin-bottom: 40px; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .card-blue  { border-top: 3px solid var(--blue); }
+    .card-purple{ border-top: 3px solid var(--purple); }
+    .card-teal  { border-top: 3px solid var(--teal); }
+    .card-amber { border-top: 3px solid var(--amber); }
+    .card-pink  { border-top: 3px solid var(--pink); }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .cl-blue   { color: var(--blue); }
+    .cl-purple { color: var(--purple); }
+    .cl-teal   { color: var(--teal); }
+    .cl-amber  { color: var(--amber); }
+    .cl-pink   { color: var(--pink); }
+
+    .def-text { font-size: 14px; color: var(--text2); line-height: 1.7; }
+    .def-text strong { color: var(--text); }
+
+    /* ─── PROPERTY BOX ─── */
+    .prop-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border-left: 3px solid var(--blue);
+    }
+    .prop-box-label {
+      font-size: 11px; color: #7b9cf5;
+      font-weight: 700; margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .prop-box code {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text3);
+    }
+    .prop-box code .c-red   { color: #e05c8a; }
+    .prop-box code .c-amber { color: var(--amber); }
+    .prop-box code .c-blue  { color: var(--blue); }
+    .prop-box code .c-teal  { color: var(--teal); }
+
+    /* ─── TREE SVG ─── */
+    .tree-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    /* ─── PARTS GRID ─── */
+    .parts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .part-item { display: flex; align-items: flex-start; gap: 10px; }
+    .part-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .part-text strong { font-size: 13px; color: var(--text); display: block; margin-bottom: 2px; }
+    .part-text span { font-size: 12px; color: var(--text3); line-height: 1.4; }
+
+    /* ─── KEY/VALUE ─── */
+    .kv-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .kv-comment { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .kv-node {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border2);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+    .kv-key  { background: #1e2f5e; color: #7b9cf5; padding: 10px 16px; font-weight: 500; }
+    .kv-sep  { background: var(--border); color: var(--muted); padding: 10px 6px; }
+    .kv-val  { background: #1b2e2a; color: var(--teal); padding: 10px 16px; font-weight: 500; flex: 1; }
+    .kv-labels { display: flex; margin-top: 6px; font-size: 11px; }
+    .kv-lk { color: var(--blue); padding: 0 16px; }
+    .kv-lv { color: var(--teal); padding: 0 16px; }
+    .kv-desc { font-size: 13px; color: var(--text3); margin-top: 10px; line-height: 1.6; }
+    .kv-desc strong { color: var(--text2); }
+
+    /* ─── CODE BLOCK ─── */
+    .code-block {
+      background: #0c0f1a;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.8;
+      border: 1px solid #1e2440;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .kw  { color: var(--purple); }
+    .fn  { color: var(--blue); }
+    .cm  { color: #4a5270; font-style: italic; }
+    .op  { color: var(--amber); }
+    .num { color: #e05c8a; }
+
+    /* ─── STEPS ─── */
+    .steps { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 10px; align-items: flex-start; }
+    .step-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sn-purple { background: #2a1550; color: var(--purple); border: 1px solid #4a2a7a; }
+    .sn-teal   { background: #0d2d22; color: var(--teal);   border: 1px solid #1d5e3a; }
+    .step-text { font-size: 13px; color: var(--text3); line-height: 1.5; padding-top: 4px; }
+    .step-text strong { color: #c8cce0; }
+
+    /* ─── TRACE BOX ─── */
+    .trace-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+    .trace-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+    .tl-purple { color: #6a5090; border-left: 2px solid var(--purple); padding-left: 8px; }
+    .tl-teal   { color: #1d5e3a; border-left: 2px solid var(--teal);   padding-left: 8px; }
+    .trace-code { font-family: var(--mono); font-size: 12px; color: #7a5aa0; line-height: 1.7; }
+    .trace-code.t-teal { color: var(--teal); }
+
+    /* ─── SEARCH CARD HEADER ─── */
+    .search-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .search-badge {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 3px 12px; border-radius: 20px;
+    }
+    .sb-rec  { background: #1e1535; color: var(--purple); border: 1px solid #4a2a7a; }
+    .sb-iter { background: #0d2d22; color: var(--teal);   border: 1px solid #1d5e3a; }
+    .search-title { font-size: 16px; font-weight: 700; color: var(--text); }
+
+    /* ─── COMPARE TABLE ─── */
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid #1a1f35; color: var(--text3); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--text); font-weight: 500; }
+    .badge-r { display: inline-block; background: #1e1535; color: var(--purple); border: 1px solid #4a2a7a; border-radius: 4px; padding: 1px 7px; font-size: 10px; }
+    .badge-i { display: inline-block; background: #0d2d22; color: var(--teal);   border: 1px solid #1d5e3a; border-radius: 4px; padding: 1px 7px; font-size: 10px; }
+
+    /* ─── COMPLEXITY ─── */
+    .cplx-row { display: flex; gap: 12px; margin-top: 14px; }
+    .cplx-box {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .cplx-val { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+    .cv-best  { color: var(--teal); }
+    .cv-avg   { color: var(--blue); }
+    .cv-worst { color: var(--pink); }
+    .cplx-case { font-size: 12px; color: var(--text3); margin-top: 4px; }
+    .cplx-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .degenerate-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+    }
+    .degen-label { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 1px; margin-bottom: 5px; }
+    .degen-text { font-size: 13px; color: var(--text3); line-height: 1.6; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 680px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .parts-grid { grid-template-columns: 1fr; }
+      .cplx-row { flex-direction: column; }
+      header { padding: 40px 20px 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-badge">Estructura de Datos</div>
+  <h1>Árboles Binarios de <span>Búsqueda</span></h1>
+  <p class="header-sub">Concepto, estructura y algoritmos de búsqueda</p>
+  <div class="header-line"></div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#definicion">Definición</a>
+    <a href="#estructura">Estructura</a>
+    <a href="#partes">Partes</a>
+    <a href="#key-value">Key / Value</a>
+    <a href="#recursiva">Búsqueda Recursiva</a>
+    <a href="#iterativa">Búsqueda Iterativa</a>
+    <a href="#comparativa">Comparativa</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── SECCIÓN 1: Definición ── -->
+  <section class="section" id="definicion">
+    <div class="section-title cl-blue">01 — Definición</div>
+    <div class="grid-2">
+
+      <div class="card card-blue">
+        <div class="card-label cl-blue">¿Qué es un ABB?</div>
+        <p class="def-text">
+          Un <strong>Árbol Binario de Búsqueda (ABB)</strong> es una estructura de datos jerárquica donde cada nodo tiene <strong>como máximo dos hijos</strong>, cumpliendo siempre la propiedad de orden:
+        </p>
+        <div class="prop-box">
+          <div class="prop-box-label">PROPIEDAD FUNDAMENTAL</div>
+          <code>
+            <span class="c-red">nodo.izq.key</span>
+            <span class="c-amber"> &lt; </span>
+            <span class="c-blue">nodo.key</span>
+            <span class="c-amber"> &lt; </span>
+            <span class="c-teal">nodo.der.key</span>
+          </code>
+        </div>
+        <p class="def-text">
+          Esta propiedad se cumple <strong>para todos los nodos</strong> del árbol, permitiendo búsquedas eficientes al descartar la mitad del árbol en cada comparación.
+        </p>
+      </div>
+
+      <!-- Árbol visual SVG -->
+      <div class="tree-wrap" id="estructura">
+        <div class="card-label cl-purple" style="margin-bottom:6px;">Estructura visual del árbol</div>
+        <svg width="100%" viewBox="0 0 320 250" style="display:block;">
+          <!-- Edges -->
+          <line x1="160" y1="42" x2="86"  y2="90" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="160" y1="42" x2="234" y2="90" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="86"  y1="112" x2="46"  y2="158" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="86"  y1="112" x2="126" y2="158" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="234" y1="112" x2="194" y2="158" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="234" y1="112" x2="274" y2="158" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="46"  y1="180" x2="28"  y2="218" stroke="#252d4a" stroke-width="1.5"/>
+          <line x1="46"  y1="180" x2="64"  y2="218" stroke="#252d4a" stroke-width="1.5"/>
+
+          <!-- Raíz -->
+          <circle cx="160" cy="30" r="22" fill="#1e2f5e" stroke="#5b7cfa" stroke-width="2"/>
+          <text x="160" y="35" text-anchor="middle" fill="#7b9cf5" font-family="JetBrains Mono" font-size="14" font-weight="700">50</text>
+          <text x="188" y="22" fill="#f0a500" font-family="Space Grotesk" font-size="10" font-weight="600">Raíz</text>
+
+          <!-- Nivel 2 -->
+          <circle cx="86"  cy="100" r="19" fill="#1e1535" stroke="#9b59f5" stroke-width="1.5"/>
+          <text x="86"  y="105" text-anchor="middle" fill="#b07cf5" font-family="JetBrains Mono" font-size="12" font-weight="600">30</text>
+          <circle cx="234" cy="100" r="19" fill="#1e1535" stroke="#9b59f5" stroke-width="1.5"/>
+          <text x="234" y="105" text-anchor="middle" fill="#b07cf5" font-family="JetBrains Mono" font-size="12" font-weight="600">70</text>
+
+          <!-- Subárbol labels -->
+          <text x="42"  y="78" fill="#9b59f5" font-family="Space Grotesk" font-size="9">subárbol izq.</text>
+          <text x="196" y="78" fill="#9b59f5" font-family="Space Grotesk" font-size="9">subárbol der.</text>
+
+          <!-- Nivel 3 (nodos internos) -->
+          <circle cx="46"  cy="168" r="17" fill="#0d2d22" stroke="#27b08c" stroke-width="1.5"/>
+          <text x="46"  y="173" text-anchor="middle" fill="#4ecfa0" font-family="JetBrains Mono" font-size="11">20</text>
+          <circle cx="126" cy="168" r="17" fill="#0d2d22" stroke="#27b08c" stroke-width="1.5"/>
+          <text x="126" y="173" text-anchor="middle" fill="#4ecfa0" font-family="JetBrains Mono" font-size="11">40</text>
+          <circle cx="194" cy="168" r="17" fill="#0d2d22" stroke="#27b08c" stroke-width="1.5"/>
+          <text x="194" y="173" text-anchor="middle" fill="#4ecfa0" font-family="JetBrains Mono" font-size="11">60</text>
+          <circle cx="274" cy="168" r="17" fill="#0d2d22" stroke="#27b08c" stroke-width="1.5"/>
+          <text x="274" y="173" text-anchor="middle" fill="#4ecfa0" font-family="JetBrains Mono" font-size="11">80</text>
+
+          <!-- Hojas nivel 4 -->
+          <circle cx="28"  cy="226" r="13" fill="#1a1f2e" stroke="#3b4270" stroke-width="1"/>
+          <text x="28"  y="230" text-anchor="middle" fill="#5a6080" font-family="JetBrains Mono" font-size="10">10</text>
+          <circle cx="64"  cy="226" r="13" fill="#1a1f2e" stroke="#3b4270" stroke-width="1"/>
+          <text x="64"  y="230" text-anchor="middle" fill="#5a6080" font-family="JetBrains Mono" font-size="10">25</text>
+
+          <!-- Leyenda -->
+          <text x="155" y="248" text-anchor="middle" fill="#5a6080" font-family="Space Grotesk" font-size="9">nodos hoja (sin hijos)</text>
+          <text x="5"   y="195" fill="#27b08c" font-family="Space Grotesk" font-size="8">nodos</text>
+          <text x="5"   y="205" fill="#27b08c" font-family="Space Grotesk" font-size="8">internos</text>
+        </svg>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN 2: Partes del árbol ── -->
+  <section class="section" id="partes">
+    <div class="section-title cl-purple">02 — Partes del árbol</div>
+    <div class="card card-purple">
+      <div class="card-label cl-purple">Componentes fundamentales</div>
+      <div class="parts-grid">
+        <div class="part-item">
+          <div class="part-dot" style="background:var(--blue);"></div>
+          <div class="part-text">
+            <strong>Nodo raíz</strong>
+            <span>Nodo inicial del árbol, sin padre. Es el único punto de entrada para cualquier operación.</span>
+          </div>
+        </div>
+        <div class="part-item">
+          <div class="part-dot" style="background:var(--purple);"></div>
+          <div class="part-text">
+            <strong>Nodo</strong>
+            <span>Unidad básica de la estructura. Contiene una clave (key), un valor (value) y referencias a sus hijos.</span>
+          </div>
+        </div>
+        <div class="part-item">
+          <div class="part-dot" style="background:var(--pink);"></div>
+          <div class="part-text">
+            <strong>Subárbol izquierdo</strong>
+            <span>Conjunto de todos los nodos cuya key es <em>menor</em> que la del nodo padre.</span>
+          </div>
+        </div>
+        <div class="part-item">
+          <div class="part-dot" style="background:var(--amber);"></div>
+          <div class="part-text">
+            <strong>Subárbol derecho</strong>
+            <span>Conjunto de todos los nodos cuya key es <em>mayor</em> que la del nodo padre.</span>
+          </div>
+        </div>
+        <div class="part-item">
+          <div class="part-dot" style="background:var(--teal);"></div>
+          <div class="part-text">
+            <strong>Nodos internos</strong>
+            <span>Nodos con al menos un hijo. Participan activamente en la estructura ramificada del árbol.</span>
+          </div>
+        </div>
+        <div class="part-item">
+          <div class="part-dot" style="background:#3b4270;"></div>
+          <div class="part-text">
+            <strong>Nodos hoja</strong>
+            <span>Nodos sin hijos. Son los nodos terminales; sus punteros izquierdo y derecho apuntan a <code>None</code>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN 3: Key vs Value ── -->
+  <section class="section" id="key-value">
+    <div class="section-title cl-teal">03 — Clave (key) vs Valor (value)</div>
+    <div class="grid-2">
+
+      <div class="card card-teal">
+        <div class="card-label cl-teal">Diferencia fundamental</div>
+        <div class="kv-box">
+          <div class="kv-comment">// Estructura de un nodo ABB</div>
+          <div class="kv-node">
+            <div class="kv-key">42</div>
+            <div class="kv-sep">&nbsp;|&nbsp;</div>
+            <div class="kv-val">"Ana García"</div>
+          </div>
+          <div class="kv-labels">
+            <div class="kv-lk">↑ key</div>
+            <div class="kv-lv">↑ value</div>
+          </div>
+          <div class="kv-desc">
+            <strong>Key (clave):</strong> valor comparable que determina la posición del nodo en el árbol. Es el criterio de comparación en cada búsqueda.<br><br>
+            <strong>Value (valor):</strong> dato asociado a la clave. No influye en la estructura. Puede ser cualquier tipo: cadena, objeto, lista, etc.
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-teal">
+        <div class="card-label cl-teal">Ejemplo en código</div>
+        <div class="code-block"><span class="kw">class</span> <span class="fn">Nodo</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, key, value):
+        self.key   = key    <span class="cm"># clave (int, str…)</span>
+        self.value = value  <span class="cm"># dato asociado</span>
+        self.left  = <span class="kw">None</span>   <span class="cm"># hijo izquierdo</span>
+        self.right = <span class="kw">None</span>   <span class="cm"># hijo derecho</span>
+
+<span class="cm"># Instanciar un nodo</span>
+n = <span class="fn">Nodo</span>(<span class="num">42</span>, <span class="cm">"Ana García"</span>)
+<span class="cm"># n.key   → 42          (busco por esto)</span>
+<span class="cm"># n.value → "Ana García" (recupero esto)</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN 4: Búsqueda Recursiva ── -->
+  <section class="section" id="recursiva">
+    <div class="section-title cl-purple">04 — Búsqueda Recursiva</div>
+    <div class="card" style="border-top: 3px solid var(--purple);">
+      <div class="search-header">
+        <span class="search-badge sb-rec">Recursiva</span>
+        <span class="search-title">Divide el problema en subproblemas del mismo tipo</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="code-block"><span class="kw">def</span> <span class="fn">buscar_rec</span>(nodo, key):
+    <span class="cm"># Caso base 1: árbol vacío</span>
+    <span class="kw">if</span> nodo <span class="kw">is None</span>:
+        <span class="kw">return None</span>          <span class="cm"># No encontrado</span>
+
+    <span class="cm"># Caso base 2: clave encontrada</span>
+    <span class="kw">if</span> key == nodo.key:
+        <span class="kw">return</span> nodo.value    <span class="cm"># ¡Encontrado!</span>
+
+    <span class="cm"># Llamada recursiva izquierda</span>
+    <span class="kw">if</span> key &lt; nodo.key:
+        <span class="kw">return</span> <span class="fn">buscar_rec</span>(nodo.left, key)
+
+    <span class="cm"># Llamada recursiva derecha</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="fn">buscar_rec</span>(nodo.right, key)</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:12px;">Ejemplo — buscar key=40</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num sn-purple">1</div>
+              <div class="step-text"><strong>buscar(50, 40)</strong> → 40 &lt; 50 → llamar con nodo.left (30)</div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-purple">2</div>
+              <div class="step-text"><strong>buscar(30, 40)</strong> → 40 &gt; 30 → llamar con nodo.right (40)</div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-purple">3</div>
+              <div class="step-text"><strong>buscar(40, 40)</strong> → key == nodo.key → <span style="color:var(--teal); font-weight:600;">retorna value</span></div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-purple">↩</div>
+              <div class="step-text">El valor sube por la <strong>pila de llamadas</strong> hasta el punto de invocación original.</div>
+            </div>
+          </div>
+          <div class="trace-box" style="border-left: 2px solid var(--purple); margin-top:14px;">
+            <div class="trace-label tl-purple">PILA DE LLAMADAS</div>
+            <div class="trace-code">buscar(50) → buscar(30) → buscar(40) → <span style="color:var(--teal)">value</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN 5: Búsqueda Iterativa ── -->
+  <section class="section" id="iterativa">
+    <div class="section-title cl-teal">05 — Búsqueda Iterativa</div>
+    <div class="card" style="border-top: 3px solid var(--teal);">
+      <div class="search-header">
+        <span class="search-badge sb-iter">Iterativa</span>
+        <span class="search-title">Recorre el árbol con un puntero sin usar la pila del sistema</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="code-block"><span class="kw">def</span> <span class="fn">buscar_iter</span>(raiz, key):
+    actual = raiz   <span class="cm"># Puntero auxiliar</span>
+
+    <span class="kw">while</span> actual <span class="kw">is not None</span>:
+
+        <span class="kw">if</span> key == actual.key:
+            <span class="kw">return</span> actual.value  <span class="cm"># Encontrado</span>
+
+        <span class="kw">elif</span> key &lt; actual.key:
+            actual = actual.left   <span class="cm"># Ir izquierda</span>
+
+        <span class="kw">else</span>:
+            actual = actual.right  <span class="cm"># Ir derecha</span>
+
+    <span class="kw">return None</span>  <span class="cm"># No encontrado</span></div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:12px;">Ejemplo — buscar key=40</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num sn-teal">1</div>
+              <div class="step-text"><strong>actual = 50</strong> → 40 &lt; 50 → actual = actual.left</div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-teal">2</div>
+              <div class="step-text"><strong>actual = 30</strong> → 40 &gt; 30 → actual = actual.right</div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-teal">3</div>
+              <div class="step-text"><strong>actual = 40</strong> → key == actual.key → <span style="color:var(--teal); font-weight:600;">retorna value</span></div>
+            </div>
+            <div class="step">
+              <div class="step-num sn-teal">→</div>
+              <div class="step-text">El puntero <strong>desciende por el árbol</strong> en cada iteración. No hay retroceso en pila.</div>
+            </div>
+          </div>
+          <div class="trace-box" style="border-left: 2px solid var(--teal); margin-top:14px;">
+            <div class="trace-label tl-teal">RECORRIDO DEL PUNTERO</div>
+            <div class="trace-code t-teal">actual: 50 → 30 → 40 → <span style="color:#4ecfa0">value</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECCIÓN 6: Comparativa + Complejidad ── -->
+  <section class="section" id="comparativa">
+    <div class="section-title cl-amber">06 — Comparativa y Complejidad</div>
+    <div class="grid-2">
+
+      <div class="card card-amber">
+        <div class="card-label cl-amber">Recursiva vs Iterativa</div>
+        <table>
+          <tr>
+            <th>Criterio</th>
+            <th><span class="badge-r">Recursiva</span></th>
+            <th><span class="badge-i">Iterativa</span></th>
+          </tr>
+          <tr>
+            <td>Usa pila</td>
+            <td style="color:var(--purple)">Sí (call stack)</td>
+            <td style="color:var(--teal)">No</td>
+          </tr>
+          <tr>
+            <td>Legibilidad</td>
+            <td style="color:var(--purple)">Muy clara</td>
+            <td style="color:var(--text3)">Moderada</td>
+          </tr>
+          <tr>
+            <td>Riesgo</td>
+            <td style="color:var(--pink)">Stack overflow</td>
+            <td style="color:var(--teal)">Ninguno</td>
+          </tr>
+          <tr>
+            <td>Memoria extra</td>
+            <td style="color:var(--amber)">O(h) en pila</td>
+            <td style="color:var(--teal)">O(1)</td>
+          </tr>
+          <tr>
+            <td>Velocidad</td>
+            <td style="color:var(--text3)">Similar</td>
+            <td style="color:var(--text3)">Similar</td>
+          </tr>
+          <tr>
+            <td>Ideal para</td>
+            <td style="color:var(--text3)">Claridad / estudio</td>
+            <td style="color:var(--text3)">Producción</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card card-pink">
+        <div class="card-label cl-pink">Complejidad temporal — búsqueda</div>
+        <div class="cplx-row">
+          <div class="cplx-box">
+            <div class="cplx-val cv-best">O(1)</div>
+            <div class="cplx-case">Mejor caso</div>
+            <div class="cplx-note">clave en la raíz</div>
+          </div>
+          <div class="cplx-box">
+            <div class="cplx-val cv-avg">O(log n)</div>
+            <div class="cplx-case">Caso promedio</div>
+            <div class="cplx-note">árbol balanceado</div>
+          </div>
+          <div class="cplx-box">
+            <div class="cplx-val cv-worst">O(n)</div>
+            <div class="cplx-case">Peor caso</div>
+            <div class="cplx-note">árbol degenerado</div>
+          </div>
+        </div>
+        <div class="degenerate-box">
+          <div class="degen-label">¿QUÉ ES UN ÁRBOL DEGENERADO?</div>
+          <p class="degen-text">
+            Ocurre cuando los valores se insertan en orden estrictamente ascendente o descendente. El árbol pierde su forma y se convierte en una <strong>lista enlazada</strong>, perdiendo toda la ventaja de la estructura binaria: la complejidad pasa de <code style="color:var(--blue); font-family:var(--mono)">O(log n)</code> a <code style="color:var(--pink); font-family:var(--mono)">O(n)</code>.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  ABB — Árboles Binarios de Búsqueda &nbsp;·&nbsp; Infografía educativa
+</footer>
+
+</body>
+</html>
